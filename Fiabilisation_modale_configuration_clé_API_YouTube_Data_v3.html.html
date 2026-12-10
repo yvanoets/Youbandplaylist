@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mes Vidéos &amp; Playlists — Studio de Pons &amp; Temps Forts</title>
+  <!-- Chargement de Tailwind CSS pour une interface moderne et responsive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Police Inter pour une typographie nette et soignée -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              950: '#090b10',
+              900: '#0f131c',
+              850: '#151a26',
+              800: '#1c2232',
+              700: '#272f45',
+              600: '#37425e',
+            },
+            accent: {
+              500: '#6366f1',
+              600: '#4f46e5',
+              400: '#818cf8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Styles complémentaires subtils pour barres de défilement et transitions */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 19, 28, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272f45;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #37425e;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-studio-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Barre de notification / toast non bloquante -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- En-tête principal -->
+  <header class="sticky top-0 z-30 bg-studio-900/90 backdrop-blur-md border-b border-studio-800">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Marque et titre -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-sidebar-toggle" type="button" aria-label="Ouvrir le menu des playlists"
+          class="lg:hidden p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-200 border border-studio-700/60 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-rose-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
+              Mes Vidéos &amp; Playlists
+            </h1>
+            <p class="text-[11px] text-slate-400 hidden sm:block truncate">
+              Lecteur YouTube • Pons temporels • Playlists locales
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre de recherche globale -->
+      <div class="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 max-w-md">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input id="search-input" type="search" placeholder="Filtrer votre bibliothèque (vidéo, pon, catégorie)..."
+            class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-studio-850 border border-studio-700/80 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+        </div>
+      </div>
+
+      <!-- Actions principales -->
+      <div class="order-2 sm:order-3 flex items-center gap-2">
+        <button id="open-api-settings-btn" type="button" title="Configurer la clé API YouTube Data v3"
+          class="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 hover:text-white border border-studio-700/70 text-sm transition">
+          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <span id="api-key-status-label" class="hidden md:inline text-xs font-medium">Clé API</span>
+        </button>
+
+        <button id="open-add-video-btn" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-sm font-medium shadow-md shadow-indigo-600/25 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Ajouter une vidéo</span>
+        </button>
+
+        <button id="open-backup-modal-btn" type="button" title="Exporter / Importer la sauvegarde JSON"
+          class="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 hover:text-white border border-studio-700/70 text-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+          </svg>
+          <span class="hidden md:inline">Sauvegarde</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Corps principal : Barre latérale Playlists + Zone Lecteur / Pons + Bibliothèque -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row gap-6">
+
+    <!-- Overlay mobile pour la barre latérale -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+    <!-- Colonne gauche : Playlists & Filtres -->
+    <aside id="sidebar"
+      class="fixed lg:static inset-y-0 left-0 z-40 w-72 sm:w-80 lg:w-64 xl:w-72 shrink-0 bg-studio-900 lg:bg-studio-900/70 border-r lg:border border-studio-800 rounded-none lg:rounded-2xl p-4 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out overflow-y-auto">
+      <div class="space-y-6">
+        <!-- En-tête mobile du tiroir -->
+        <div class="flex items-center justify-between lg:hidden pb-2 border-b border-studio-800">
+          <span class="font-semibold text-sm text-slate-200">Navigation &amp; Playlists</span>
+          <button id="close-sidebar-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-studio-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Vues globales -->
+        <div class="space-y-1">
+          <p class="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Bibliothèque</p>
+          <button id="view-all-favorites-btn" type="button"
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-rose-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+              <span>Tous les favoris</span>
+            </span>
+            <span id="count-all-videos" class="text-xs px-2 py-0.5 rounded-full bg-studio-800 text-slate-300">0</span>
+          </button>
+        </div>
+
+        <!-- Section Playlists -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Playlists</p>
+            <button id="new-playlist-inline-btn" type="button" title="Créer une nouvelle playlist"
+              class="inline-flex items-center gap-1 text-xs font-medium text-indigo-400 hover:text-indigo-300 px-2 py-1 rounded-lg hover:bg-indigo-500/10 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Nouvelle</span>
+            </button>
+          </div>
+
+          <!-- Formulaire rapide de création de playlist -->
+          <form id="create-playlist-form" class="hidden px-1 pt-1 pb-2 space-y-2">
+            <input id="new-playlist-name" type="text" maxlength="50" placeholder="Nom de la playlist..."
+              class="w-full px-3 py-2 text-xs rounded-xl bg-studio-850 border border-studio-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            <div class="flex items-center gap-1.5">
+              <button type="submit" class="flex-1 py-1.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">
+                Créer
+              </button>
+              <button id="cancel-playlist-btn" type="button" class="py-1.5 px-2.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs transition">
+                Annuler
+              </button>
+            </div>
+          </form>
+
+          <!-- Liste dynamique des playlists -->
+          <div id="playlists-list" class="space-y-1"></div>
+        </div>
+
+        <!-- Filtre par catégorie / tag -->
+        <div class="space-y-2">
+          <p class="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Catégories / Tags</p>
+          <div id="categories-list" class="flex flex-wrap gap-1.5 px-1"></div>
+        </div>
+      </div>
+
+      <!-- Pied de barre latérale : Raccourcis et infos -->
+      <div class="mt-8 pt-4 border-t border-studio-800/80 text-[11px] text-slate-500 space-y-1.5 px-1">
+        <p class="font-medium text-slate-400">Astuce capture rapide</p>
+        <p>Cliquez sur <span class="text-indigo-400 font-medium">Capturer le temps actuel</span> ou appuyez sur <kbd class="px-1.5 py-0.5 rounded bg-studio-800 text-slate-300 border border-studio-700">Alt+P</kbd> pendant la lecture pour enregistrer un pon.</p>
+      </div>
+    </aside>
+
+    <!-- Zone centrale + droite -->
+    <main class="flex-1 min-w-0 space-y-6">
+
+      <!-- Barre de recherche dédiée YouTube par mots-clés ou titre -->
+      <section aria-label="Recherche de vidéos YouTube" class="bg-studio-900/90 border border-studio-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span>Explorer &amp; rechercher sur YouTube</span>
+              <span id="yt-search-mode-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+                Mode intégré (sans clé API)
+              </span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Recherchez par mots-clés ou titre, prévisualisez dans le lecteur et ajoutez en playlist ou créez des pons.
+            </p>
+          </div>
+          <button id="configure-yt-api-inline-btn" type="button"
+            class="self-start sm:self-auto text-xs font-medium text-indigo-400 hover:text-indigo-300 underline underline-offset-2">
+            Configurer clé YouTube Data v3
+          </button>
+        </div>
+
+        <!-- Compteur quotidien de recherche (réinitialisation à minuit heure du Pacifique) + cache & sélecteur de résultats -->
+        <div class="rounded-xl bg-studio-850/90 border border-studio-700/70 p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-semibold text-slate-200">Quota recherche aujourd'hui (heure du Pacifique) :</span>
+              <span id="yt-quota-counter-badge" class="font-mono font-semibold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                0 / 100 appels
+              </span>
+              <span id="yt-quota-day-key" class="font-mono text-[11px] text-slate-500"></span>
+            </div>
+            <p class="text-[11px] text-slate-400">
+              Réinitialisation automatique chaque jour à <span class="text-slate-300 font-medium">00:00 America/Los_Angeles</span>. Limite par défaut : <span class="text-slate-300 font-medium">100 recherches/jour</span> (1 appel/requête live, <span class="text-emerald-400 font-medium">0 unité API</span> depuis le cache 24h ou en mode intégré).
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <label for="yt-max-results-select" class="text-[11px] text-slate-400">Résultats :</label>
+            <select id="yt-max-results-select" aria-label="Nombre de résultats de recherche"
+              class="px-2.5 py-1.5 rounded-lg bg-studio-900 border border-studio-700 text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="5">5 résultats</option>
+              <option value="10">10 résultats</option>
+            </select>
+
+            <button id="yt-clear-cache-btn" type="button"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-studio-900 hover:bg-studio-700 text-slate-300 hover:text-white border border-studio-700 text-xs font-medium transition">
+              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              <span>Vider le cache</span>
+              <span id="yt-cache-count-badge" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-studio-800 text-slate-400">0</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="yt-discovery-form" class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input id="yt-discovery-input" type="search" required
+              placeholder="Rechercher une vidéo YouTube..."
+              class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-studio-850 border border-studio-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+          </div>
+          <button id="yt-discovery-submit-btn" type="submit"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-600/20 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <span>Rechercher</span>
+          </button>
+        </form>
+
+        <!-- Suggestions rapides de requêtes -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-medium text-slate-500 mr-1">Suggestions rapides :</span>
+          <button type="button" data-quick-query="Musique lo-fi focus"
+            class="quick-query-btn px-2.5 py-1 rounded-lg bg-studio-850 hover:bg-studio-700 text-slate-300 text-xs border border-studio-700/60 transition">
+            Musique lo-fi focus
+          </button>
+          <button type="button" data-quick-query="Tutoriel guitare acoustique"
+            class="quick-query-btn px-2.5 py-1 rounded-lg bg-studio-850 hover:bg-studio-700 text-slate-300 text-xs border border-studio-700/60 transition">
+            Tutoriel guitare acoustique
+          </button>
+          <button type="button" data-quick-query="Documentaire espace astronomie"
+            class="quick-query-btn px-2.5 py-1 rounded-lg bg-studio-850 hover:bg-studio-700 text-slate-300 text-xs border border-studio-700/60 transition">
+            Documentaire espace astronomie
+          </button>
+          <button type="button" data-quick-query="Recette cuisine rapide"
+            class="quick-query-btn px-2.5 py-1 rounded-lg bg-studio-850 hover:bg-studio-700 text-slate-300 text-xs border border-studio-700/60 transition">
+            Recette cuisine rapide
+          </button>
+        </div>
+
+        <!-- État clair de la recherche -->
+        <div id="yt-search-status" class="hidden rounded-xl px-3.5 py-2.5 text-xs border flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center flex-wrap gap-2">
+            <span id="yt-search-origin-badge" class="hidden font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md"></span>
+            <span id="yt-search-status-text" class="font-medium"></span>
+          </div>
+          <button id="yt-clear-results-btn" type="button" class="text-slate-400 hover:text-white underline shrink-0">
+            Masquer
+          </button>
+        </div>
+
+        <!-- Grille des résultats de recherche YouTube -->
+        <div id="yt-search-results" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 hidden"></div>
+      </section>
+
+      <!-- Grille Lecteur YouTube + Gestionnaire des "Pons" -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+        <!-- Lecteur vidéo (7 colonnes sur grand écran) -->
+        <div class="xl:col-span-7 bg-studio-900/90 border border-studio-800 rounded-2xl overflow-hidden shadow-xl">
+          <!-- Conteneur ratio 16:9 -->
+          <div class="relative w-full aspect-video bg-black group">
+            <div id="yt-player-container" class="w-full h-full"></div>
+
+            <!-- État vide lorsqu'aucune vidéo n'est sélectionnée -->
+            <div id="no-video-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-studio-900">
+              <div class="w-14 h-14 rounded-2xl bg-studio-800 flex items-center justify-center mb-3 text-indigo-400">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <p class="text-sm font-medium text-slate-200">Aucune vidéo sélectionnée</p>
+              <p class="text-xs text-slate-400 mt-1 max-w-xs">Choisissez une vidéo dans votre bibliothèque ci-dessous ou ajoutez un lien YouTube.</p>
+            </div>
+          </div>
+
+          <!-- Barre d'informations et contrôles sous la vidéo -->
+          <div class="p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center flex-wrap gap-2 mb-1.5">
+                  <span id="active-video-category" class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+                    Général
+                  </span>
+                  <span id="active-video-id-badge" class="text-[11px] font-mono text-slate-500"></span>
+                </div>
+                <h2 id="active-video-title" class="text-base sm:text-lg font-bold text-white leading-snug">
+                  Chargement de la vidéo...
+                </h2>
+              </div>
+
+              <!-- Horloge temps réel + bouton capture -->
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="px-3 py-1.5 rounded-xl bg-studio-850 border border-studio-700/80 font-mono text-xs sm:text-sm text-indigo-300 flex items-center gap-1.5" title="Position actuelle de lecture">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span id="current-time-display">00:00</span>
+                  <span class="text-slate-600">/</span>
+                  <span id="duration-display" class="text-slate-400">--:--</span>
+                </div>
+
+                <button id="capture-pon-btn" type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-emerald-600/20 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  </svg>
+                  <span>Capturer le temps actuel</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Gestion des playlists associées à la vidéo active -->
+            <div class="pt-3 border-t border-studio-800/80 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center flex-wrap gap-2">
+                <span class="text-xs text-slate-400 font-medium">Dans les playlists :</span>
+                <div id="active-video-playlists-tags" class="flex items-center flex-wrap gap-1.5"></div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button id="edit-active-video-btn" type="button"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  <span>Modifier</span>
+                </button>
+
+                <a id="open-on-youtube-link" href="#" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs transition">
+                  <span>YouTube</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Note informative claire en cas de blocage d'intégration par YouTube -->
+            <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3 text-xs text-amber-200/90 flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div>
+                <span class="font-semibold text-amber-300">Note sur la lecture intégrée :</span>
+                Certains créateurs ou ayants droit désactivent la lecture hors YouTube (erreur 150 / 153 ou écran noir). Si cela arrive sur une vidéo, utilisez le lien <span class="underline">YouTube</span> ci-dessus ou testez avec une autre vidéo autorisant l'intégration.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panneau des "Pons" / Temps forts (5 colonnes sur grand écran) -->
+        <div class="xl:col-span-5 bg-studio-900/90 border border-studio-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col max-h-[680px]">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-studio-800">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span>Pons &amp; Temps forts</span>
+                <span id="pons-count-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Cliquez sur un pon pour sauter instantanément au bon moment.</p>
+            </div>
+          </div>
+
+          <!-- Formulaire d'ajout d'un pon (temps courant ou manuel) -->
+          <form id="add-pon-form" class="mt-4 p-3.5 rounded-xl bg-studio-850/90 border border-studio-700/70 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-200">Nouveau pon temporel</span>
+              <button id="fill-current-time-btn" type="button"
+                class="text-[11px] font-medium text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
+                Utiliser le temps actuel
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="pon-time-input" class="block text-[11px] text-slate-400 mb-1">Temps (MM:SS ou sec)</label>
+                <input id="pon-time-input" type="text" required placeholder="01:25 ou 85"
+                  class="w-full px-3 py-2 text-xs font-mono rounded-lg bg-studio-900 border border-studio-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="pon-label-input" class="block text-[11px] text-slate-400 mb-1">Titre / Étiquette du pon</label>
+                <input id="pon-label-input" type="text" required maxlength="80" placeholder="Ex: Riff principal, Astuce clé, Conclusion..."
+                  class="w-full px-3 py-2 text-xs rounded-lg bg-studio-900 border border-studio-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <div>
+              <label for="pon-note-input" class="block text-[11px] text-slate-400 mb-1">Note personnelle (optionnel)</label>
+              <input id="pon-note-input" type="text" maxlength="160" placeholder="Détail à retenir à ce passage..."
+                class="w-full px-3 py-2 text-xs rounded-lg bg-studio-900 border border-studio-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            </div>
+
+            <button type="submit"
+              class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Ajouter ce pon</span>
+            </button>
+          </form>
+
+          <!-- Liste scrollable des pons triés chronologiquement -->
+          <div id="pons-list" class="mt-4 space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+        </div>
+      </section>
+
+      <!-- Section Bibliothèque des Vidéos de la vue courante -->
+      <section class="bg-studio-900/80 border border-studio-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-studio-800">
+          <div class="flex items-center flex-wrap gap-2.5">
+            <h2 id="current-view-title" class="text-lg font-bold text-white">Tous les favoris</h2>
+            <span id="filtered-videos-count" class="text-xs px-2.5 py-0.5 rounded-full bg-studio-800 text-slate-300 font-medium">0 vidéo</span>
+
+            <!-- Actions sur la playlist sélectionnée (si une playlist spécifique est active) -->
+            <div id="playlist-actions-bar" class="hidden items-center gap-1.5 ml-1">
+              <button id="rename-playlist-btn" type="button"
+                class="px-2.5 py-1 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs text-slate-200 transition">
+                Renommer
+              </button>
+              <button id="delete-playlist-btn" type="button"
+                class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-300 border border-rose-500/30 transition">
+                Supprimer
+              </button>
+            </div>
+          </div>
+
+          <button id="clear-filters-btn" type="button" class="hidden text-xs text-indigo-400 hover:text-indigo-300 self-start sm:self-auto">
+            Réinitialiser les filtres
+          </button>
+        </div>
+
+        <!-- Grille de cartes vidéos -->
+        <div id="videos-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALE 1 : Ajouter / Modifier une vidéo -->
+  <div id="video-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
+    <div class="bg-studio-900 border border-studio-700/80 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-studio-800 pb-3">
+        <h3 id="video-modal-title" class="text-base sm:text-lg font-bold text-white">Ajouter une vidéo YouTube</h3>
+        <button id="close-video-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-studio-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="video-form" class="space-y-3.5">
+        <input type="hidden" id="editing-video-id" />
+
+        <div>
+          <label for="video-url-input" class="block text-xs font-medium text-slate-300 mb-1">
+            Lien YouTube ou ID vidéo (11 caractères) *
+          </label>
+          <input id="video-url-input" type="text" required
+            placeholder="https://www.youtube.com/watch?v=... ou youtu.be/... ou shorts/..."
+            class="w-full px-3.5 py-2 text-sm rounded-xl bg-studio-850 border border-studio-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <p id="parsed-id-preview" class="text-[11px] text-slate-400 mt-1">
+            Formats acceptés : <span class="font-mono text-slate-300">watch?v=</span>, <span class="font-mono text-slate-300">youtu.be/</span>, <span class="font-mono text-slate-300">shorts/</span>, <span class="font-mono text-slate-300">embed/</span> ou ID direct.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="video-title-input" class="block text-xs font-medium text-slate-300 mb-1">Titre de la vidéo *</label>
+            <input id="video-title-input" type="text" required maxlength="100" placeholder="Ex: Session guitare acoustique"
+              class="w-full px-3.5 py-2 text-sm rounded-xl bg-studio-850 border border-studio-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label for="video-category-input" class="block text-xs font-medium text-slate-300 mb-1">Catégorie / Tag</label>
+            <input id="video-category-input" type="text" maxlength="30" list="category-suggestions" placeholder="Ex: Musique, Tech, Cours..."
+              class="w-full px-3.5 py-2 text-sm rounded-xl bg-studio-850 border border-studio-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            <datalist id="category-suggestions">
+              <option value="Musique"></option>
+              <option value="Tutoriel"></option>
+              <option value="Inspiration"></option>
+              <option value="Culture"></option>
+              <option value="Sport"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <!-- Sélection des playlists -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Ajouter aux playlists</label>
+          <div id="video-modal-playlists" class="flex flex-wrap gap-2 max-h-28 overflow-y-auto p-2.5 rounded-xl bg-studio-850 border border-studio-700/70"></div>
+        </div>
+
+        <!-- Pon initial optionnel lors de la création -->
+        <div id="initial-pon-section" class="p-3 rounded-xl bg-studio-850/70 border border-studio-700/60 space-y-2.5">
+          <p class="text-xs font-semibold text-indigo-300">Premier pon temporel (optionnel)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="initial-pon-time" class="block text-[11px] text-slate-400 mb-1">Temps (MM:SS / sec)</label>
+              <input id="initial-pon-time" type="text" placeholder="00:45"
+                class="w-full px-3 py-1.5 text-xs font-mono rounded-lg bg-studio-900 border border-studio-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="initial-pon-label" class="block text-[11px] text-slate-400 mb-1">Libellé du pon</label>
+              <input id="initial-pon-label" type="text" maxlength="80" placeholder="Ex: Intro marquante"
+                class="w-full px-3 py-1.5 text-xs rounded-lg bg-studio-900 border border-studio-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button id="cancel-video-modal-btn" type="button"
+            class="px-4 py-2 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-sm font-medium transition">
+            Annuler
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-md shadow-indigo-600/20 transition">
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE 2 : Renommer une playlist -->
+  <div id="rename-playlist-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="bg-studio-900 border border-studio-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white">Renommer la playlist</h3>
+      <form id="rename-playlist-form" class="space-y-3">
+        <input id="rename-playlist-input" type="text" required maxlength="50"
+          class="w-full px-3.5 py-2 text-sm rounded-xl bg-studio-850 border border-studio-700 text-white focus:outline-none focus:border-indigo-500" />
+        <div class="flex justify-end gap-2">
+          <button id="cancel-rename-playlist-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-studio-800 hover:bg-studio-700 text-xs text-slate-300">Annuler</button>
+          <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE 3 : Sauvegarde & Restauration JSON -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
+    <div class="bg-studio-900 border border-studio-700 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-studio-800 pb-3">
+        <h3 class="text-base sm:text-lg font-bold text-white">Sauvegarde &amp; Restauration JSON</h3>
+        <button id="close-backup-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-studio-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Vos vidéos, vos pons temporels et vos playlists sont enregistrés automatiquement dans <span class="font-mono text-slate-300">localStorage</span>. Exportez un fichier JSON pour archiver ou transférer votre collection.
+      </p>
+
+      <div class="flex flex-wrap gap-2.5">
+        <button id="download-json-btn" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Télécharger JSON</span>
+        </button>
+
+        <button id="copy-json-btn" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-200 text-xs font-medium border border-studio-700 transition">
+          <span>Copier le JSON</span>
+        </button>
+
+        <button id="reset-demo-data-btn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium border border-rose-500/25 transition ml-auto">
+          <span>Réinitialiser démo</span>
+        </button>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-studio-800">
+        <div class="flex items-center justify-between">
+          <label for="import-json-textarea" class="text-xs font-medium text-slate-300">Importer depuis du JSON</label>
+          <label class="text-xs text-indigo-400 hover:text-indigo-300 cursor-pointer underline">
+            Choisir un fichier .json
+            <input id="import-json-file" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <textarea id="import-json-textarea" rows="5" placeholder='Collez ici un export JSON valide ({"playlists": [...], "videos": [...]})...'
+          class="w-full p-3 text-xs font-mono rounded-xl bg-studio-850 border border-studio-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"></textarea>
+        <div class="flex justify-end">
+          <button id="apply-import-json-btn" type="button"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+            Restaurer ces données
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE 4 : Configuration Clé API YouTube Data v3 -->
+  <div id="api-key-modal" role="dialog" aria-modal="true" aria-labelledby="api-key-modal-title"
+    class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs overflow-y-auto">
+    <div class="bg-studio-900 border border-studio-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-studio-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <h3 id="api-key-modal-title" class="text-base sm:text-lg font-bold text-white">Clé API YouTube Data v3</h3>
+          <span id="api-key-modal-state-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+            Non configurée
+          </span>
+        </div>
+        <button id="close-api-key-modal-btn" type="button" aria-label="Fermer la fenêtre de clé API"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-studio-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Optionnel : renseignez une clé <span class="font-mono text-slate-300">YouTube Data API v3</span> pour interroger directement le catalogue YouTube en temps réel. Sans clé, la recherche bascule automatiquement sur le mode intégré dans le navigateur.
+      </p>
+
+      <form id="api-key-form" class="space-y-3">
+        <div>
+          <label for="yt-api-key-input" class="block text-xs font-medium text-slate-300 mb-1">Clé API YouTube (localStorage)</label>
+          <div class="relative flex items-center">
+            <input id="yt-api-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="AIzaSy..."
+              class="w-full pl-3.5 pr-11 py-2 text-sm font-mono rounded-xl bg-studio-850 border border-studio-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            <button id="toggle-yt-api-key-visibility-btn" type="button" aria-label="Afficher ou masquer la clé API"
+              title="Afficher / masquer la clé"
+              class="absolute right-2 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-studio-700/70 transition">
+              <svg id="eye-icon-show" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eye-icon-hide" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+          <p id="api-key-modal-feedback" class="text-[11px] text-slate-400 mt-1.5">
+            Stockage local uniquement dans ce navigateur.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button id="clear-yt-api-key-btn" type="button"
+            class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium border border-rose-500/25 transition">
+            Effacer la clé
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="cancel-api-key-modal-btn" type="button"
+              class="px-3.5 py-2 rounded-xl bg-studio-800 hover:bg-studio-700 text-xs text-slate-300 transition">
+              Annuler
+            </button>
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+              Enregistrer
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Chargement asynchrone de l'API YouTube IFrame Player -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    /**
+     * =========================================================================
+     * APPLICATION : MES VIDÉOS & PLAYLISTS (AVEC PONS TEMPORELS)
+     * Architecture : État centralisé + Persistance localStorage + YouTube IFrame API
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'mes_videos_playlists_studio_v1';
+    const YT_API_KEY_STORAGE = 'mes_videos_yt_data_api_key_v1';
+    const YT_SEARCH_CACHE_STORAGE = 'mes_videos_yt_search_cache_v1';
+    const YT_QUOTA_USAGE_STORAGE = 'mes_videos_yt_quota_usage_v1';
+    const YT_SEARCH_PREFS_STORAGE = 'mes_videos_yt_search_prefs_v1';
+    const YT_SEARCH_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 heures
+    const YT_DAILY_SEARCH_QUOTA_LIMIT = 100;
+
+    // Catalogue intégré utilisé en mode sans clé API ou en repli si l'API est indisponible
+    const BUILTIN_YOUTUBE_CATALOG = [
+      {
+        ytId: 'aqz-KE-bpKQ',
+        title: 'Big Buck Bunny — Animation 60fps & Moments Clés',
+        channelTitle: 'Blender Foundation',
+        category: 'Culture',
+        description: 'Court-métrage d’animation libre en 60 images par seconde : clairière, rongeurs espiègles et scènes marquantes.',
+        keywords: ['animation', '60fps', 'blender', 'court metrage', 'comedie', 'culture', 'lapin', 'foret']
+      },
+      {
+        ytId: 'jNQXAC9IVRw',
+        title: 'Me at the zoo — Première vidéo historique YouTube',
+        channelTitle: 'jawed',
+        category: 'Inspiration',
+        description: 'Visite devant l’enclos des éléphants avec des remarques sur la longueur de leurs trompes.',
+        keywords: ['zoo', 'elephant', 'histoire', 'youtube', 'archive', 'inspiration', 'premiere']
+      },
+      {
+        ytId: 'jfKfPfyJRdk',
+        title: 'lofi hip hop radio — beats to relax/study to',
+        channelTitle: 'Lofi Girl',
+        category: 'Musique',
+        description: 'Ambiance musicale lo-fi calme pour la concentration, l’étude, le focus et les sessions de travail.',
+        keywords: ['musique', 'lofi', 'lo-fi', 'focus', 'etude', 'detente', 'relax', 'beats', 'radio']
+      },
+      {
+        ytId: '5qap5aO4i9A',
+        title: 'Chill beats & ambient synth session for deep focus',
+        channelTitle: 'Chillhop & Ambient Lab',
+        category: 'Musique',
+        description: 'Sélection instrumentale douce pour travailler, lire ou se détendre sans distraction.',
+        keywords: ['musique', 'chill', 'ambient', 'focus', 'travail', 'calme', 'instrumental']
+      },
+      {
+        ytId: '8aGhZQkoFbQ',
+        title: 'Comprendre la boucle d’événements & l’asynchrone en JS',
+        channelTitle: 'JSConf & Tech Talks',
+        category: 'Tutoriel',
+        description: 'Explication visuelle du call stack, de la file d’attente et de l’exécution asynchrone en JavaScript.',
+        keywords: ['tutoriel', 'javascript', 'code', 'programmation', 'dev', 'async', 'tech', 'cours']
+      },
+      {
+        ytId: 'kJQP7kiw5Fk',
+        title: 'Rythme, percussion & arrangement musical en studio',
+        channelTitle: 'Studio Sessions FR',
+        category: 'Musique',
+        description: 'Analyse du groove, des transitions rythmiques et des temps forts d’un morceau entraînant.',
+        keywords: ['musique', 'rythme', 'guitare', 'acoustique', 'studio', 'groove', 'chanson']
+      },
+      {
+        ytId: 'inpok4MKVLM',
+        title: 'Respiration guidée & recentrage mental (5 minutes)',
+        channelTitle: 'Esprit Clair',
+        category: 'Inspiration',
+        description: 'Exercice court de respiration et d’ancrage pour retrouver son calme entre deux tâches.',
+        keywords: ['respiration', 'calme', 'meditation', 'focus', 'bien etre', 'inspiration', 'pause']
+      },
+      {
+        ytId: 'ysz5S6PUM-U',
+        title: 'Exploration visuelle & montage dynamique en haute définition',
+        channelTitle: 'Visual Lab',
+        category: 'Culture',
+        description: 'Démonstration de cadrages, de rythme de montage et de transitions visuelles.',
+        keywords: ['video', 'montage', 'cinema', 'image', 'hd', 'culture', 'visuel', 'espace', 'astronomie']
+      }
+    ];
+
+      for (const regex of patterns) {
+        const match = trimmed.match(regex);
+        if (match && match[1]) {
+          return match[1];
+        }
+      }
+
+      return null;
+    }
+
+    /**
+     * Parse un temps saisi (secondes brutes, MM:SS ou HH:MM:SS) en nombre entier de secondes
+     * Retourne null si invalide
+     */
+    function parseTimeToSeconds(rawInput) {
+      if (rawInput === undefined || rawInput === null) return null;
+      const str = String(rawInput).trim();
+      if (!str) return null;
+
+      // Nombre brut (ex: "90" ou "12.5")
+      if (/^\d+(\.\d+)?$/.test(str)) {
+        const sec = Math.floor(parseFloat(str));
+        return sec >= 0 ? sec : null;
+      }
+
+      // Format MM:SS ou HH:MM:SS
+      const parts = str.split(':').map(p => p.trim());
+      if (parts.length === 2 || parts.length === 3) {
+        if (!parts.every(p => /^\d+$/.test(p))) return null;
+        const nums = parts.map(Number);
+
+        if (parts.length === 2) {
+          const [mins, secs] = nums;
+          if (secs >= 60) return null;
+          return mins * 60 + secs;
+        } else {
+          const [hours, mins, secs] = nums;
+          if (mins >= 60 || secs >= 60) return null;
+          return hours * 3600 + mins * 60 + secs;
+        }
+      }
+
+      return null;
+    }
+
+    /**
+     * Formate un nombre de secondes en MM:SS ou HH:MM:SS
+     */
+    function formatSeconds(totalSeconds) {
+      if (typeof totalSeconds !== 'number' || isNaN(totalSeconds) || totalSeconds < 0) {
+        return '00:00';
+      }
+      const s = Math.floor(totalSeconds);
+      const hours = Math.floor(s / 3600);
+      const minutes = Math.floor((s % 3600) / 60);
+      const seconds = s % 60;
+
+      const pad = n => String(n).padStart(2, '0');
+      if (hours > 0) {
+        return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      }
+      return `${pad(minutes)}:${pad(seconds)}`;
+    }
+
+    /**
+     * Récupère l'objet vidéo actif
+     */
+    // État applicatif courant
+    let state = {
+      playlists: [],
+      videos: [],
+      activeView: 'favorites', // 'favorites' ou ID de playlist ('pl-...')
+      activeVideoId: null,
+      selectedCategory: null,
+      searchQuery: '',
+      ytApiKey: '',
+      ytMaxResults: 5,
+      ytSearchCache: {},
+      ytQuotaUsage: { pacificDate: '', searchCalls: 0, unitsUsed: 0 },
+      ytSearchResults: [],
+      ytSearchLoading: false,
+      ytSearchMessage: '',
+      ytSearchSource: null, // 'cache' | 'live' | 'builtin' | 'fallback' | null
+      ytSearchModeLabel: 'Mode intégré (sans clé API)',
+      ytSearchError: false
+    };
+
+    /**
+     * Retourne la date calendaire courante au fuseau horaire du Pacifique (YYYY-MM-DD)
+     * afin de réinitialiser le compteur à minuit heure du Pacifique (America/Los_Angeles).
+     */
+    function getPacificDateKey(dateObj = new Date()) {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'America/Los_Angeles',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(dateObj);
+        const y = parts.find(p => p.type === 'year')?.value || '1970';
+        const m = parts.find(p => p.type === 'month')?.value || '01';
+        const d = parts.find(p => p.type === 'day')?.value || '01';
+        return `${y}-${m}-${d}`;
+      } catch (_) {
+        return new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    /**
+     * Normalise une requête de recherche + nombre de résultats pour construire une clé de cache stable
+     */
+    function normalizeSearchQuery(rawQuery) {
+      return String(rawQuery || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ');
+    }
+
+    function buildSearchCacheKey(normalizedQuery, maxResults) {
+      return `${normalizedQuery}::max=${Number(maxResults) || 5}`;
+    }
+
+    /**
+     * Charge les préférences, le cache TTL et le compteur quotidien du Pacifique depuis localStorage
+     */
+    function loadSearchQuotaAndCache() {
+      const todayPacific = getPacificDateKey();
+
+      // Préférences de recherche (nombre de résultats 5 ou 10)
+      try {
+        const rawPrefs = localStorage.getItem(YT_SEARCH_PREFS_STORAGE);
+        if (rawPrefs) {
+          const parsedPrefs = JSON.parse(rawPrefs);
+          if (parsedPrefs && (Number(parsedPrefs.maxResults) === 5 || Number(parsedPrefs.maxResults) === 10)) {
+            state.ytMaxResults = Number(parsedPrefs.maxResults);
+          }
+        }
+      } catch (_) {}
+
+      // Compteur quotidien réinitialisé automatiquement chaque jour à 00:00 America/Los_Angeles
+      try {
+        const rawQuota = localStorage.getItem(YT_QUOTA_USAGE_STORAGE);
+        if (rawQuota) {
+          const parsedQuota = JSON.parse(rawQuota);
+          if (parsedQuota && parsedQuota.pacificDate === todayPacific) {
+            state.ytQuotaUsage = {
+              pacificDate: todayPacific,
+              searchCalls: Math.max(0, Number(parsedQuota.searchCalls) || 0),
+              unitsUsed: Math.max(0, Number(parsedQuota.unitsUsed) || 0)
+            };
+          } else {
+            state.ytQuotaUsage = { pacificDate: todayPacific, searchCalls: 0, unitsUsed: 0 };
+            localStorage.setItem(YT_QUOTA_USAGE_STORAGE, JSON.stringify(state.ytQuotaUsage));
+          }
+        } else {
+          state.ytQuotaUsage = { pacificDate: todayPacific, searchCalls: 0, unitsUsed: 0 };
+        }
+      } catch (_) {
+        state.ytQuotaUsage = { pacificDate: todayPacific, searchCalls: 0, unitsUsed: 0 };
+      }
+
+      // Cache local avec expiration TTL (24h)
+      try {
+        const rawCache = localStorage.getItem(YT_SEARCH_CACHE_STORAGE);
+        if (rawCache) {
+          const parsedCache = JSON.parse(rawCache);
+          const now = Date.now();
+          const cleaned = {};
+          if (parsedCache && typeof parsedCache === 'object') {
+            Object.entries(parsedCache).forEach(([key, entry]) => {
+              if (
+                entry &&
+                typeof entry === 'object' &&
+                typeof entry.expiresAt === 'number' &&
+                entry.expiresAt > now &&
+                Array.isArray(entry.items)
+              ) {
+                cleaned[key] = entry;
+              }
+            });
+          }
+          state.ytSearchCache = cleaned;
+          localStorage.setItem(YT_SEARCH_CACHE_STORAGE, JSON.stringify(cleaned));
+        }
+      } catch (_) {
+        state.ytSearchCache = {};
+      }
+    }
+
+    function persistSearchCache() {
+      try {
+        localStorage.setItem(YT_SEARCH_CACHE_STORAGE, JSON.stringify(state.ytSearchCache || {}));
+      } catch (_) {}
+    }
+
+    function persistQuotaUsage() {
+      try {
+        localStorage.setItem(YT_QUOTA_USAGE_STORAGE, JSON.stringify(state.ytQuotaUsage));
+      } catch (_) {}
+    }
+
+    function persistSearchPrefs() {
+      try {
+        localStorage.setItem(YT_SEARCH_PREFS_STORAGE, JSON.stringify({ maxResults: state.ytMaxResults }));
+      } catch (_) {}
+    }
+
+    /**
+     * Incrémente le compteur journalier après un appel réseau live réussi (1 appel de recherche)
+     */
+    function recordLiveSearchCall() {
+      const todayPacific = getPacificDateKey();
+      if (state.ytQuotaUsage.pacificDate !== todayPacific) {
+        state.ytQuotaUsage = { pacificDate: todayPacific, searchCalls: 0, unitsUsed: 0 };
+      }
+      state.ytQuotaUsage.searchCalls += 1;
+      state.ytQuotaUsage.unitsUsed += 1;
+      persistQuotaUsage();
+    }
+
+    /**
+     * Récupère une entrée valide (< TTL 24h) depuis le cache local
+     */
+    function getCachedSearchEntry(cacheKey) {
+      const entry = state.ytSearchCache?.[cacheKey];
+      if (!entry) return null;
+      if (typeof entry.expiresAt !== 'number' || entry.expiresAt <= Date.now()) {
+        delete state.ytSearchCache[cacheKey];
+        persistSearchCache();
+        return null;
+      }
+      return entry;
+    }
+
+    function setCachedSearchEntry(cacheKey, queryLabel, items) {
+      state.ytSearchCache[cacheKey] = {
+        query: queryLabel,
+        maxResults: state.ytMaxResults,
+        savedAt: Date.now(),
+        expiresAt: Date.now() + YT_SEARCH_CACHE_TTL_MS,
+        items: Array.isArray(items) ? items : []
+      };
+      persistSearchCache();
+    }
+
+    function clearSearchCache() {
+      state.ytSearchCache = {};
+      persistSearchCache();
+      renderSearchSection();
+      showToast('Cache de recherche vidé.', 'info');
+    }
+
+    function getActiveCacheCount() {
+      const now = Date.now();
+      let count = 0;
+      let mutated = false;
+      Object.entries(state.ytSearchCache || {}).forEach(([k, entry]) => {
+        if (entry && typeof entry.expiresAt === 'number' && entry.expiresAt > now) {
+          count += 1;
+        } else {
+          delete state.ytSearchCache[k];
+          mutated = true;
+        }
+      });
+      if (mutated) persistSearchCache();
+      return count;
+    }
+
+    /**
+     * Charge les données depuis localStorage ou initialise avec DEFAULT_DATA
+     */
+    function loadState() {
+      loadSearchQuotaAndCache();
+
+      try {
+        const savedKey = localStorage.getItem(YT_API_KEY_STORAGE);
+        if (typeof savedKey === 'string') {
+          state.ytApiKey = savedKey.trim();
+        }
+      } catch (_) {
+        // Ignorer si localStorage est indisponible
+      }
+
+      try {
+    function getActiveVideo() {
+      return state.videos.find(v => v.id === state.activeVideoId) || null;
+    }
+
+    /**
+     * Met à jour l'indicateur visuel de la clé API YouTube
+     */
+    function updateApiKeyBadge() {
+      const statusLabel = document.getElementById('api-key-status-label');
+      const headerBtn = document.getElementById('open-api-settings-btn');
+      const modeBadge = document.getElementById('yt-search-mode-badge');
+      const modalBadge = document.getElementById('api-key-modal-state-badge');
+      const feedbackEl = document.getElementById('api-key-modal-feedback');
+      const hasKey = Boolean(state.ytApiKey && state.ytApiKey.trim().length > 0);
+
+      if (statusLabel) {
+        statusLabel.textContent = hasKey ? 'Clé API active' : 'Clé API';
+      }
+      if (headerBtn) {
+        headerBtn.classList.toggle('border-emerald-500/40', hasKey);
+        headerBtn.classList.toggle('text-emerald-200', hasKey);
+      }
+      if (modeBadge && !state.ytSearchLoading) {
+        modeBadge.textContent = hasKey
+          ? 'YouTube Data API v3 (clé active)'
+          : 'Mode intégré (sans clé API)';
+      }
+      if (modalBadge) {
+        if (hasKey) {
+          modalBadge.textContent = 'Clé enregistrée';
+          modalBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        } else {
+          modalBadge.textContent = 'Non configurée';
+          modalBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+        }
+      }
+      if (feedbackEl) {
+        feedbackEl.textContent = hasKey
+          ? 'Une clé est actuellement enregistrée dans localStorage pour ce navigateur.'
+          : 'Aucune clé enregistrée : la recherche utilise le catalogue intégré (0 unité API).';
+      }
+    }
+
+    function setApiKeyInputVisibility(show) {
+      const input = document.getElementById('yt-api-key-input');
+      const showIcon = document.getElementById('eye-icon-show');
+      const hideIcon = document.getElementById('eye-icon-hide');
+      if (input) {
+        input.type = show ? 'text' : 'password';
+      }
+      if (showIcon && hideIcon) {
+        showIcon.classList.toggle('hidden', Boolean(show));
+        hideIcon.classList.toggle('hidden', !show);
+      }
+    }
+
+    /**
+     * Recherche de vidéos YouTube via YouTube Data API v3 si clé configurée,
+     * avec cache TTL 24h par requête normalisée, suivi du quota journalier (Pacifique)
+     * et repli automatique sur le catalogue intégré sans clé API ou en cas d'erreur.
+     */
+    async function searchYouTubeVideos(rawQuery) {
+      const trimmedQuery = String(rawQuery || '').trim();
+      const normalizedQuery = normalizeSearchQuery(trimmedQuery);
+      if (!normalizedQuery) {
+        showToast('Saisissez un mot-clé ou un titre à rechercher.', 'error');
+        return;
+      }
+
+      // S'assurer que le compteur quotidien est aligné sur la date du Pacifique
+      const todayPacific = getPacificDateKey();
+      if (state.ytQuotaUsage.pacificDate !== todayPacific) {
+        state.ytQuotaUsage = { pacificDate: todayPacific, searchCalls: 0, unitsUsed: 0 };
+        persistQuotaUsage();
+      }
+
+      const maxResults = Number(state.ytMaxResults) === 10 ? 10 : 5;
+      const cacheKey = buildSearchCacheKey(normalizedQuery, maxResults);
+
+      // 1. Vérifier d'abord le cache local (0 unité API)
+      const cached = getCachedSearchEntry(cacheKey);
+      if (cached) {
+        const remainingMinutes = Math.max(1, Math.round((cached.expiresAt - Date.now()) / 60000));
+        const remainingHours = (remainingMinutes / 60).toFixed(remainingMinutes >= 120 ? 0 : 1);
+        state.ytSearchResults = cached.items;
+        state.ytSearchLoading = false;
+        state.ytSearchError = false;
+        state.ytSearchSource = 'cache';
+        state.ytSearchModeLabel = 'Cache local (0 unité API)';
+        state.ytSearchMessage = `${cached.items.length} résultat(s) depuis le cache (0 unité API) pour « ${trimmedQuery} » (expire dans ~${remainingHours}h).`;
+        renderSearchSection();
+        return;
+      }
+
+      state.ytSearchLoading = true;
+      state.ytSearchError = false;
+      state.ytSearchSource = null;
+      state.ytSearchMessage = `Recherche de « ${trimmedQuery} » (${maxResults} max) en cours...`;
+      renderSearchSection();
+
+      const apiKey = (state.ytApiKey || '').trim();
+
+      if (apiKey) {
+        // Garde-fou local si le quota quotidien estimé de 100 recherches est atteint
+        if (state.ytQuotaUsage.searchCalls >= YT_DAILY_SEARCH_QUOTA_LIMIT) {
+          const fallbackItems = runBuiltinCatalogSearch(normalizedQuery).slice(0, maxResults);
+          state.ytSearchResults = fallbackItems;
+          state.ytSearchLoading = false;
+          state.ytSearchError = true;
+          state.ytSearchSource = 'fallback';
+          state.ytSearchModeLabel = 'Quota quotidien atteint (repli local)';
+          state.ytSearchMessage = `Quota quotidien de ${YT_DAILY_SEARCH_QUOTA_LIMIT} recherches atteint aujourd'hui (heure du Pacifique). Affichage du mode intégré (0 unité API).`;
+          renderSearchSection();
+          return;
+        }
+
+        try {
+          const endpoint = new URL('https://www.googleapis.com/youtube/v3/search');
+          endpoint.searchParams.set('part', 'snippet');
+          endpoint.searchParams.set('type', 'video');
+          endpoint.searchParams.set('videoEmbeddable', 'true');
+          endpoint.searchParams.set('maxResults', String(maxResults));
+          endpoint.searchParams.set('q', trimmedQuery);
+          endpoint.searchParams.set('key', apiKey);
+
+          const response = await fetch(endpoint.toString());
+          const data = await response.json();
+
+          if (!response.ok || data.error) {
+            const apiReason = data?.error?.message || `Erreur HTTP ${response.status}`;
+            throw new Error(apiReason);
+          }
+
+          // Compter l'appel live réussi dans le compteur quotidien
+          recordLiveSearchCall();
+
+          const items = Array.isArray(data.items) ? data.items : [];
+          const mapped = items
+            .map(item => {
+              const videoId = item?.id?.videoId;
+              const sn = item?.snippet || {};
+              if (!videoId) return null;
+              return {
+                ytId: videoId,
+                title: sn.title || 'Vidéo YouTube',
+                channelTitle: sn.channelTitle || 'Chaîne YouTube',
+                category: sn.categoryId ? `Cat. ${sn.categoryId}` : 'YouTube',
+                description: sn.description || ''
+              };
+            })
+            .filter(Boolean);
+
+          setCachedSearchEntry(cacheKey, trimmedQuery, mapped);
+
+          state.ytSearchResults = mapped;
+          state.ytSearchLoading = false;
+          state.ytSearchSource = 'live';
+          state.ytSearchModeLabel = 'Appel API live (YouTube Data v3)';
+          state.ytSearchMessage = mapped.length > 0
+            ? `${mapped.length} résultat(s) en direct via appel API live pour « ${trimmedQuery} » (mis en cache 24h).`
+            : `Aucun résultat trouvé sur YouTube pour « ${trimmedQuery} » (appel API live effectué).`;
+          renderSearchSection();
+          return;
+        } catch (err) {
+          console.warn('Fallback recherche intégrée après erreur YouTube Data API:', err);
+          const fallbackItems = runBuiltinCatalogSearch(normalizedQuery).slice(0, maxResults);
+          state.ytSearchResults = fallbackItems;
+          state.ytSearchLoading = false;
+          state.ytSearchError = true;
+          state.ytSearchSource = 'fallback';
+          state.ytSearchModeLabel = 'Mode intégré (0 unité API • repli)';
+          state.ytSearchMessage = `API YouTube indisponible (${err.message || 'quota ou clé invalide'}). Repli automatique en mode intégré (0 unité API) pour « ${trimmedQuery} » (${fallbackItems.length} résultat(s)).`;
+          renderSearchSection();
+          return;
+        }
+      }
+
+      // Mode intégré immédiat sans clé API (0 unité API + mise en cache 24h)
+      const builtinResults = runBuiltinCatalogSearch(normalizedQuery).slice(0, maxResults);
+      setCachedSearchEntry(cacheKey, trimmedQuery, builtinResults);
+
+      state.ytSearchResults = builtinResults;
+      state.ytSearchLoading = false;
+      state.ytSearchSource = 'builtin';
+      state.ytSearchModeLabel = 'Mode intégré (0 unité API)';
+      state.ytSearchMessage = `${builtinResults.length} résultat(s) en mode intégré (0 unité API) pour « ${trimmedQuery} » sans clé API.`;
+      renderSearchSection();
+    }
+
+    /**
+     * Recherche intelligente par mots-clés ou titre dans le catalogue intégré + vidéos déjà enregistrées
+     */
+    function runBuiltinCatalogSearch(query) {
+      const normalizedQuery = query.toLowerCase().trim();
+      const terms = normalizedQuery.split(/\s+/).filter(Boolean);
+
+      // Combiner le catalogue intégré et les vidéos existantes de l'utilisateur (dédoublonnées par ytId)
+      const combinedMap = new Map();
+      BUILTIN_YOUTUBE_CATALOG.forEach(item => {
+        combinedMap.set(item.ytId, { ...item });
+      });
+      state.videos.forEach(v => {
+        if (!combinedMap.has(v.ytId)) {
+          combinedMap.set(v.ytId, {
+            ytId: v.ytId,
+            title: v.title,
+            channelTitle: 'Votre bibliothèque',
+            category: v.category || 'Général',
+            description: (v.pons || []).map(p => p.label).join(' • ') || 'Vidéo de votre bibliothèque personnelle.',
+            keywords: [v.title, v.category, ...(v.pons || []).map(p => p.label)].join(' ').toLowerCase().split(/\s+/)
+          });
+        }
+      });
+
+      const allCandidates = Array.from(combinedMap.values());
+
+      const scored = allCandidates.map(item => {
+        const haystack = [
+          item.title || '',
+          item.channelTitle || '',
+          item.category || '',
+          item.description || '',
+          ...(item.keywords || [])
+        ].join(' ').toLowerCase();
+
+        let score = 0;
+        if (item.title.toLowerCase().includes(normalizedQuery)) score += 10;
+        terms.forEach(term => {
+          if (item.title.toLowerCase().includes(term)) score += 5;
+          if ((item.category || '').toLowerCase().includes(term)) score += 3;
+          if ((item.keywords || []).some(k => k.includes(term))) score += 3;
+          if (haystack.includes(term)) score += 1;
+        });
+
+        return { item, score };
+      });
+
+      const matched = scored
+        .filter(entry => entry.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map(entry => entry.item);
+
+      // Toujours proposer des résultats pertinents même sur un terme générique
+      return matched.length > 0 ? matched : allCandidates.slice(0, 4);
+    }
+
+    /**
+     * Ajoute une vidéo issue d'une recherche (ou la sélectionne) dans la bibliothèque et optionnellement une playlist
+     */
+    function saveSearchResultToLibrary(resultItem, targetPlaylistId = null, openAfterAdd = true) {
+      if (!resultItem || !resultItem.ytId) return null;
+
+      let existing = state.videos.find(v => v.ytId === resultItem.ytId);
+      if (!existing) {
+        const playlistIds = targetPlaylistId
+          ? [targetPlaylistId]
+          : (state.activeView !== 'favorites' ? [state.activeView] : []);
+
+        existing = {
+          id: uid('vid'),
+          ytId: resultItem.ytId,
+          title: resultItem.title || 'Vidéo YouTube',
+          category: resultItem.category || 'YouTube',
+          playlistIds,
+          pons: []
+        };
+        state.videos.unshift(existing);
+      } else if (targetPlaylistId) {
+        existing.playlistIds = Array.isArray(existing.playlistIds) ? existing.playlistIds : [];
+        if (!existing.playlistIds.includes(targetPlaylistId)) {
+          existing.playlistIds.push(targetPlaylistId);
+        }
+      }
+
+      saveState();
+      renderSidebar();
+      renderVideosGrid();
+
+      if (openAfterAdd) {
+        loadVideoInPlayer(existing, 0);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return existing;
+    }
+
+    /**
+     * Rend l'état, le compteur de quota, le cache et les cartes de résultats de recherche YouTube
+     */
+    function renderSearchSection() {
+      const statusBox = document.getElementById('yt-search-status');
+      const originBadge = document.getElementById('yt-search-origin-badge');
+      const statusText = document.getElementById('yt-search-status-text');
+      const resultsGrid = document.getElementById('yt-search-results');
+      const submitBtn = document.getElementById('yt-discovery-submit-btn');
+      const maxSelect = document.getElementById('yt-max-results-select');
+      const quotaBadge = document.getElementById('yt-quota-counter-badge');
+      const quotaDayKey = document.getElementById('yt-quota-day-key');
+      const cacheCountBadge = document.getElementById('yt-cache-count-badge');
+
+      updateApiKeyBadge();
+
+      if (maxSelect && Number(maxSelect.value) !== Number(state.ytMaxResults)) {
+        maxSelect.value = String(state.ytMaxResults);
+      }
+
+      // Mise à jour compteur quotidien (Pacifique)
+      const pacificDay = getPacificDateKey();
+      const usedCalls = state.ytQuotaUsage?.pacificDate === pacificDay
+        ? Number(state.ytQuotaUsage.searchCalls || 0)
+        : 0;
+      if (quotaBadge) {
+        quotaBadge.textContent = `${usedCalls} / ${YT_DAILY_SEARCH_QUOTA_LIMIT} appels`;
+      }
+      if (quotaDayKey) {
+        quotaDayKey.textContent = `Jour Pacifique : ${pacificDay}`;
+      }
+
+      if (cacheCountBadge) {
+        cacheCountBadge.textContent = String(getActiveCacheCount());
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = Boolean(state.ytSearchLoading);
+        submitBtn.classList.toggle('opacity-60', Boolean(state.ytSearchLoading));
+      }
+
+      if (statusBox && statusText) {
+        if (state.ytSearchMessage) {
+          statusBox.classList.remove('hidden');
+          statusText.textContent = state.ytSearchMessage;
+          statusBox.className = `rounded-xl px-3.5 py-2.5 text-xs border flex flex-wrap items-center justify-between gap-3 ${
+            state.ytSearchError
+              ? 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+              : 'bg-studio-850/90 border-studio-700/80 text-slate-200'
+          }`;
+
+          if (originBadge) {
+            if (state.ytSearchSource === 'cache') {
+              originBadge.textContent = 'CACHE • 0 unité API';
+              originBadge.className = 'font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/35';
+              originBadge.classList.remove('hidden');
+            } else if (state.ytSearchSource === 'live') {
+              originBadge.textContent = 'APPEL API LIVE • 1 appel';
+              originBadge.className = 'font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/35';
+              originBadge.classList.remove('hidden');
+            } else if (state.ytSearchSource === 'builtin' || state.ytSearchSource === 'fallback') {
+              originBadge.textContent = 'MODE INTÉGRÉ • 0 unité API';
+              originBadge.className = 'font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-200 border border-slate-600/60';
+              originBadge.classList.remove('hidden');
+            } else {
+              originBadge.classList.add('hidden');
+            }
+          }
+        } else {
+          statusBox.classList.add('hidden');
+          if (originBadge) originBadge.classList.add('hidden');
+        }
+      }
+
+      if (!resultsGrid) return;
+      resultsGrid.innerHTML = '';
+
+      if (state.ytSearchLoading || !Array.isArray(state.ytSearchResults) || state.ytSearchResults.length === 0) {
+        resultsGrid.classList.add('hidden');
+        return;
+      }
+
+      resultsGrid.classList.remove('hidden');
+
+      state.ytSearchResults.forEach(item => {
+        const thumbUrl = `https://img.youtube.com/vi/${encodeURIComponent(item.ytId)}/hqdefault.jpg`;
+        const fallbackThumb = `https://placehold.co/480x270/151a26/818cf8?text=YouTube`;
+
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl bg-studio-850/85 hover:bg-studio-850 border border-studio-700/70 hover:border-indigo-500/50 overflow-hidden flex flex-col justify-between transition';
+
+        const playlistOptionsHtml = state.playlists.map(pl =>
+          `<option value="${escapeHtml(pl.id)}">+ Playlist : ${escapeHtml(pl.name)}</option>`
+        ).join('');
+
+        card.innerHTML = `
+          <div>
+            <div class="relative aspect-video bg-studio-950 cursor-pointer overflow-hidden" data-search-play="${escapeHtml(item.ytId)}">
+              <img src="${thumbUrl}" alt="${escapeHtml(item.title)}" loading="lazy"
+                onerror="this.onerror=null;this.src='${fallbackThumb}';"
+                class="w-full h-full object-cover hover:scale-[1.03] transition duration-300" />
+              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/75 text-indigo-300 text-[11px] font-medium">
+                ${escapeHtml(item.category || 'YouTube')}
+              </span>
+            </div>
+
+            <div class="p-3.5 space-y-1.5">
+              <h3 class="text-sm font-semibold text-white line-clamp-2 cursor-pointer hover:text-indigo-300 transition" data-search-play="${escapeHtml(item.ytId)}">
+                ${escapeHtml(item.title)}
+              </h3>
+              <p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.channelTitle || 'YouTube')}</p>
+              ${item.description ? `<p class="text-xs text-slate-400 line-clamp-2">${escapeHtml(item.description)}</p>` : ''}
+            </div>
+          </div>
+
+          <div class="px-3.5 py-2.5 bg-studio-900/70 border-t border-studio-700/60 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" data-search-play="${escapeHtml(item.ytId)}"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <span>Lire</span>
+            </button>
+
+            <div class="flex items-center gap-1.5">
+              ${state.playlists.length > 0 ? `
+                <select data-search-playlist-select="${escapeHtml(item.ytId)}" aria-label="Ajouter à une playlist"
+                  class="max-w-[135px] px-2 py-1.5 rounded-lg bg-studio-850 border border-studio-700 text-[11px] text-slate-200 focus:outline-none focus:border-indigo-500">
+                  <option value="">Bibliothèque</option>
+                  ${playlistOptionsHtml}
+                </select>
+              ` : ''}
+              <button type="button" data-search-save="${escapeHtml(item.ytId)}"
+                class="px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-200 text-xs font-medium border border-studio-700 transition">
+                Sauvegarder
+              </button>
+            </div>
+          </div>
+        `;
+
+        card.querySelectorAll('[data-search-play]').forEach(el => {
+          el.addEventListener('click', () => {
+            const savedVideo = saveSearchResultToLibrary(item, null, true);
+            if (savedVideo) {
+              showToast(`Lecture de "${savedVideo.title}". Ajoutez des pons à tout moment !`, 'info');
+            }
+          });
+        });
+
+        card.querySelector('[data-search-save]')?.addEventListener('click', () => {
+          const selectEl = card.querySelector('[data-search-playlist-select]');
+          const chosenPlaylistId = selectEl ? (selectEl.value || null) : null;
+          saveSearchResultToLibrary(item, chosenPlaylistId, false);
+          const plName = chosenPlaylistId
+            ? state.playlists.find(p => p.id === chosenPlaylistId)?.name
+            : null;
+          showToast(
+            plName
+              ? `"${item.title}" ajoutée à la playlist "${plName}".`
+              : `"${item.title}" enregistrée dans vos vidéos.`,
+            'success'
+          );
+        });
+
+        resultsGrid.appendChild(card);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * RENDU DE L'INTERFACE (UI)
+     * =========================================================================
+     */
+
+    function renderAll() {
+      renderSidebar();
+      renderSearchSection();
+      renderActiveVideoSection();
+      renderVideosGrid();
+    }
+
+    /**
+     * Saute à un moment précis (en secondes) dans la vidéo courante
+     */
+    function seekToSeconds(seconds) {
+      const target = Math.max(0, Math.floor(seconds));
+      if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        try {
+          ytPlayer.seekTo(target, true);
+          if (typeof ytPlayer.playVideo === 'function') {
+            ytPlayer.playVideo();
+          }
+          updateTimeDisplay();
+          showToast(`Lecture à ${formatSeconds(target)}`, 'info');
+        } catch (err) {
+          console.error('Erreur seekTo:', err);
+        }
+      } else {
+        showToast('Le lecteur se prépare, réessayez dans un instant.', 'info');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * RENDU DE L'INTERFACE (UI)
+     * =========================================================================
+     */
+
+    function renderAll() {
+      renderSidebar();
+      renderActiveVideoSection();
+      renderVideosGrid();
+    }
+
+    /**
+     * Rend la barre latérale : compteur total, playlists, catégories
+     */
+    function renderSidebar() {
+      const allBtn = document.getElementById('view-all-favorites-btn');
+      const countAllEl = document.getElementById('count-all-videos');
+      if (countAllEl) countAllEl.textContent = String(state.videos.length);
+
+      const isFavoritesActive = state.activeView === 'favorites';
+      if (allBtn) {
+        allBtn.className = `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition text-left ${
+          isFavoritesActive
+            ? 'bg-indigo-600/20 text-indigo-200 border border-indigo-500/35'
+            : 'text-slate-300 hover:bg-studio-800/80 border border-transparent'
+        }`;
+      }
+
+      // Liste des playlists
+      const playlistsEl = document.getElementById('playlists-list');
+      if (playlistsEl) {
+        playlistsEl.innerHTML = '';
+        if (state.playlists.length === 0) {
+          playlistsEl.innerHTML = `<p class="px-3 py-2 text-xs text-slate-500 italic">Aucune playlist créée.</p>`;
+        } else {
+          state.playlists.forEach(pl => {
+            const count = state.videos.filter(v => Array.isArray(v.playlistIds) && v.playlistIds.includes(pl.id)).length;
+            const active = state.activeView === pl.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm transition text-left ${
+              active
+                ? 'bg-indigo-600/20 text-indigo-200 font-medium border border-indigo-500/35'
+                : 'text-slate-300 hover:bg-studio-800/80 border border-transparent'
+            }`;
+            btn.innerHTML = `
+              <span class="flex items-center gap-2.5 min-w-0">
+                <svg class="w-4 h-4 shrink-0 ${active ? 'text-indigo-400' : 'text-slate-500'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h10m-10 4h7" />
+                </svg>
+                <span class="truncate">${escapeHtml(pl.name)}</span>
+              </span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-studio-800 text-slate-400 ml-2 shrink-0">${count}</span>
+            `;
+            btn.addEventListener('click', () => {
+              state.activeView = pl.id;
+              closeMobileSidebar();
+              renderAll();
+            });
+            playlistsEl.appendChild(btn);
+          });
+        }
+      }
+
+      // Catégories dynamiques
+      const categoriesEl = document.getElementById('categories-list');
+      if (categoriesEl) {
+        const categories = Array.from(
+          new Set(state.videos.map(v => (v.category || 'Général').trim()).filter(Boolean))
+        ).sort((a, b) => a.localeCompare(b, 'fr'));
+
+        categoriesEl.innerHTML = '';
+        categories.forEach(cat => {
+          const isSelected = state.selectedCategory === cat;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+            isSelected
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'bg-studio-800/90 hover:bg-studio-700 text-slate-300 border border-studio-700/60'
+          }`;
+          chip.textContent = cat;
+          chip.addEventListener('click', () => {
+            state.selectedCategory = isSelected ? null : cat;
+            renderVideosGrid();
+          });
+          categoriesEl.appendChild(chip);
+        });
+      }
+    }
+
+    /**
+     * Rend la section vidéo active + liste de ses pons temporels
+     */
+    function renderActiveVideoSection() {
+      const video = getActiveVideo();
+      const overlay = document.getElementById('no-video-overlay');
+      const titleEl = document.getElementById('active-video-title');
+      const catEl = document.getElementById('active-video-category');
+      const idBadge = document.getElementById('active-video-id-badge');
+      const ytLink = document.getElementById('open-on-youtube-link');
+      const tagsContainer = document.getElementById('active-video-playlists-tags');
+      const ponsListEl = document.getElementById('pons-list');
+      const ponsBadgeEl = document.getElementById('pons-count-badge');
+
+      if (!video) {
+        if (overlay) overlay.classList.remove('hidden');
+        if (titleEl) titleEl.textContent = 'Aucune vidéo sélectionnée';
+        if (idBadge) idBadge.textContent = '';
+        if (ytLink) ytLink.href = 'https://www.youtube.com';
+        if (tagsContainer) tagsContainer.innerHTML = '';
+        if (ponsBadgeEl) ponsBadgeEl.textContent = '0';
+        if (ponsListEl) {
+          ponsListEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">Sélectionnez ou ajoutez une vidéo pour gérer ses pons.</p>`;
+        }
+        return;
+      }
+
+      if (overlay) overlay.classList.add('hidden');
+      if (titleEl) titleEl.textContent = video.title;
+      if (catEl) catEl.textContent = video.category || 'Général';
+      if (idBadge) idBadge.textContent = `ID: ${video.ytId}`;
+      if (ytLink) ytLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(video.ytId)}`;
+
+      // Badges des playlists de la vidéo active + possibilité d'ajouter/retirer rapidement
+      if (tagsContainer) {
+        tagsContainer.innerHTML = '';
+        if (state.playlists.length === 0) {
+          tagsContainer.innerHTML = `<span class="text-xs text-slate-500 italic">Aucune playlist</span>`;
+        } else {
+          state.playlists.forEach(pl => {
+            const belongs = Array.isArray(video.playlistIds) && video.playlistIds.includes(pl.id);
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.title = belongs ? `Retirer de "${pl.name}"` : `Ajouter à "${pl.name}"`;
+            pill.className = `inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium transition ${
+              belongs
+                ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-500/40 hover:bg-rose-500/20 hover:text-rose-200 hover:border-rose-500/40'
+                : 'bg-studio-850 text-slate-400 border border-studio-700/60 hover:text-slate-200 hover:border-slate-500'
+            }`;
+            pill.innerHTML = `<span>${escapeHtml(pl.name)}</span><span>${belongs ? '×' : '+'}</span>`;
+            pill.addEventListener('click', () => {
+              toggleVideoInPlaylist(video.id, pl.id);
+            });
+            tagsContainer.appendChild(pill);
+          });
+        }
+      }
+
+      // Liste des pons triés par ordre chronologique
+      const sortedPons = [...(video.pons || [])].sort((a, b) => a.seconds - b.seconds);
+      if (ponsBadgeEl) ponsBadgeEl.textContent = String(sortedPons.length);
+
+      if (ponsListEl) {
+        ponsListEl.innerHTML = '';
+        if (sortedPons.length === 0) {
+          ponsListEl.innerHTML = `
+            <div class="text-center py-8 px-4 rounded-xl bg-studio-850/40 border border-dashed border-studio-700/70">
+              <p class="text-xs font-medium text-slate-300">Aucun pon enregistré pour cette vidéo</p>
+              <p class="text-[11px] text-slate-500 mt-1">Ajoutez un repère temporel ci-dessus pour retrouver vos passages favoris en un clic.</p>
+            </div>
+          `;
+        } else {
+          sortedPons.forEach(pon => {
+            const item = document.createElement('div');
+            item.className = 'group p-3 rounded-xl bg-studio-850/80 hover:bg-studio-800 border border-studio-700/60 hover:border-indigo-500/40 transition flex items-start justify-between gap-3';
+
+            const jumpBtn = document.createElement('button');
+            jumpBtn.type = 'button';
+            jumpBtn.className = 'flex-1 text-left flex items-start gap-3 min-w-0';
+            jumpBtn.innerHTML = `
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600/25 group-hover:bg-indigo-600 text-indigo-200 group-hover:text-white font-mono text-xs font-semibold shrink-0 transition">
+                ${formatSeconds(pon.seconds)}
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(pon.label)}</p>
+                ${pon.note ? `<p class="text-xs text-slate-400 mt-0.5 line-clamp-2">${escapeHtml(pon.note)}</p>` : ''}
+              </div>
+            `;
+            jumpBtn.addEventListener('click', () => seekToSeconds(pon.seconds));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.title = 'Supprimer ce pon';
+            delBtn.className = 'p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0';
+            delBtn.innerHTML = `
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            `;
+            delBtn.addEventListener('click', () => deletePon(video.id, pon.id));
+
+            item.appendChild(jumpBtn);
+            item.appendChild(delBtn);
+            ponsListEl.appendChild(item);
+          });
+        }
+      }
+    }
+
+    /**
+     * Rend la grille de vidéos filtrées selon la vue active, la catégorie et la recherche
+     */
+    function renderVideosGrid() {
+      const viewTitleEl = document.getElementById('current-view-title');
+      const countEl = document.getElementById('filtered-videos-count');
+      const gridEl = document.getElementById('videos-grid');
+      const actionsBar = document.getElementById('playlist-actions-bar');
+      const clearFiltersBtn = document.getElementById('clear-filters-btn');
+
+      let baseList = state.videos;
+      let viewLabel = 'Tous les favoris';
+
+      if (state.activeView !== 'favorites') {
+        const pl = state.playlists.find(p => p.id === state.activeView);
+        if (pl) {
+          viewLabel = pl.name;
+          baseList = state.videos.filter(v => Array.isArray(v.playlistIds) && v.playlistIds.includes(pl.id));
+          if (actionsBar) {
+            actionsBar.classList.remove('hidden');
+            actionsBar.classList.add('flex');
+          }
+        } else {
+          // Si la playlist a été supprimée, revenir aux favoris
+          state.activeView = 'favorites';
+        }
+      }
+
+      if (state.activeView === 'favorites' && actionsBar) {
+        actionsBar.classList.add('hidden');
+        actionsBar.classList.remove('flex');
+      }
+
+      if (viewTitleEl) {
+        viewTitleEl.textContent = state.selectedCategory
+          ? `${viewLabel} • ${state.selectedCategory}`
+          : viewLabel;
+      }
+
+      // Filtrage catégorie + recherche texte (titre, catégorie, ID, pons)
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = baseList.filter(v => {
+        if (state.selectedCategory && (v.category || 'Général') !== state.selectedCategory) {
+          return false;
+        }
+        if (!q) return true;
+
+        const inTitle = (v.title || '').toLowerCase().includes(q);
+        const inCat = (v.category || '').toLowerCase().includes(q);
+        const inId = (v.ytId || '').toLowerCase().includes(q);
+        const inPons = Array.isArray(v.pons) && v.pons.some(p =>
+          (p.label || '').toLowerCase().includes(q) || (p.note || '').toLowerCase().includes(q)
+        );
+        return inTitle || inCat || inId || inPons;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${filtered.length} ${filtered.length > 1 ? 'vidéos' : 'vidéo'}`;
+      }
+
+      if (clearFiltersBtn) {
+        const hasFilter = Boolean(state.selectedCategory || q);
+        clearFiltersBtn.classList.toggle('hidden', !hasFilter);
+      }
+
+      if (!gridEl) return;
+      gridEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `
+          <div class="col-span-full py-12 px-4 text-center rounded-2xl bg-studio-850/50 border border-dashed border-studio-700">
+            <p class="text-sm font-medium text-slate-300">Aucune vidéo ne correspond à ces critères</p>
+            <p class="text-xs text-slate-500 mt-1">Essayez un autre mot-clé, changez de playlist ou ajoutez une nouvelle vidéo.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(video => {
+        const isPlaying = video.id === state.activeVideoId;
+        const ponsCount = Array.isArray(video.pons) ? video.pons.length : 0;
+        const thumbUrl = `https://img.youtube.com/vi/${encodeURIComponent(video.ytId)}/hqdefault.jpg`;
+        const fallbackThumb = `https://placehold.co/480x270/151a26/818cf8?text=YouTube`;
+
+        const card = document.createElement('article');
+        card.className = `group rounded-2xl border overflow-hidden flex flex-col justify-between transition ${
+          isPlaying
+            ? 'bg-studio-850 border-indigo-500/70 ring-1 ring-indigo-500/40 shadow-lg shadow-indigo-500/10'
+            : 'bg-studio-850/70 hover:bg-studio-850 border-studio-700/60 hover:border-studio-600'
+        }`;
+
+        card.innerHTML = `
+          <div>
+            <!-- Miniature cliquable -->
+            <div class="relative aspect-video bg-studio-950 cursor-pointer overflow-hidden" data-play-video="${video.id}">
+              <img src="${thumbUrl}" alt="${escapeHtml(video.title)}" loading="lazy"
+                onerror="this.onerror=null;this.src='${fallbackThumb}';"
+                class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+
+              ${isPlaying ? `
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-semibold shadow">
+                  En lecture
+                </span>
+              ` : ''}
+
+              <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-slate-200 text-[11px] font-medium">
+                ${ponsCount} ${ponsCount > 1 ? 'pons' : 'pon'}
+              </span>
+            </div>
+
+            <!-- Détails de la vidéo -->
+            <div class="p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded-md">
+                  ${escapeHtml(video.category || 'Général')}
+                </span>
+                <span class="text-[11px] font-mono text-slate-500">${escapeHtml(video.ytId)}</span>
+              </div>
+              <h3 class="text-sm font-semibold text-white line-clamp-2 cursor-pointer hover:text-indigo-300 transition" data-play-video="${video.id}">
+                ${escapeHtml(video.title)}
+              </h3>
+            </div>
+          </div>
+
+          <!-- Actions rapides sur la carte -->
+          <div class="px-3.5 py-2.5 bg-studio-900/60 border-t border-studio-700/50 flex items-center justify-between gap-2">
+            <button type="button" data-play-video="${video.id}"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-300 hover:text-white transition">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <span>Lire</span>
+            </button>
+
+            <div class="flex items-center gap-1">
+              <button type="button" data-edit-video="${video.id}" title="Modifier la vidéo"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-studio-700/70 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+              </button>
+              <button type="button" data-delete-video="${video.id}" title="Supprimer la vidéo"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+
+        // Événements de lecture, édition et suppression
+        card.querySelectorAll('[data-play-video]').forEach(el => {
+          el.addEventListener('click', () => {
+            loadVideoInPlayer(video, 0);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        card.querySelector('[data-edit-video]')?.addEventListener('click', () => {
+          openVideoModal(video);
+        });
+
+        card.querySelector('[data-delete-video]')?.addEventListener('click', () => {
+          deleteVideo(video.id);
+        });
+
+        gridEl.appendChild(card);
+      });
+    }
+
+    /**
+     * Échappe les caractères HTML spéciaux pour prévenir l'injection XSS
+     */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * =========================================================================
+     * ACTIONS SUR LES PLAYLISTS, VIDÉOS ET PONS
+     * =========================================================================
+     */
+
+    function createPlaylist(name) {
+      const clean = (name || '').trim();
+      if (!clean) return;
+      const newPl = { id: uid('pl'), name: clean };
+      state.playlists.push(newPl);
+      saveState();
+      renderSidebar();
+      renderActiveVideoSection();
+      showToast(`Playlist "${clean}" créée.`, 'success');
+    }
+
+    function renamePlaylist(playlistId, newName) {
+      const clean = (newName || '').trim();
+      const pl = state.playlists.find(p => p.id === playlistId);
+      if (!pl || !clean) return;
+      pl.name = clean;
+      saveState();
+      renderAll();
+      showToast(`Playlist renommée en "${clean}".`, 'success');
+    }
+
+    function deletePlaylist(playlistId) {
+      const pl = state.playlists.find(p => p.id === playlistId);
+      if (!pl) return;
+      state.playlists = state.playlists.filter(p => p.id !== playlistId);
+      state.videos.forEach(v => {
+        if (Array.isArray(v.playlistIds)) {
+          v.playlistIds = v.playlistIds.filter(id => id !== playlistId);
+        }
+      });
+      if (state.activeView === playlistId) {
+        state.activeView = 'favorites';
+      }
+      saveState();
+      renderAll();
+      showToast(`Playlist "${pl.name}" supprimée.`, 'info');
+    }
+
+    function toggleVideoInPlaylist(videoId, playlistId) {
+      const video = state.videos.find(v => v.id === videoId);
+      const pl = state.playlists.find(p => p.id === playlistId);
+      if (!video || !pl) return;
+
+      video.playlistIds = Array.isArray(video.playlistIds) ? video.playlistIds : [];
+      const exists = video.playlistIds.includes(playlistId);
+      if (exists) {
+        video.playlistIds = video.playlistIds.filter(id => id !== playlistId);
+        showToast(`Retiré de "${pl.name}".`, 'info');
+      } else {
+        video.playlistIds.push(playlistId);
+        showToast(`Ajouté à "${pl.name}".`, 'success');
+      }
+
+      saveState();
+      renderSidebar();
+      renderActiveVideoSection();
+      renderVideosGrid();
+    }
+
+    function deleteVideo(videoId) {
+      const idx = state.videos.findIndex(v => v.id === videoId);
+      if (idx === -1) return;
+      const removed = state.videos[idx];
+      state.videos.splice(idx, 1);
+
+      if (state.activeVideoId === videoId) {
+        state.activeVideoId = state.videos[0]?.id || null;
+        if (state.activeVideoId) {
+          loadVideoInPlayer(state.videos[0], 0);
+        }
+      }
+
+      saveState();
+      renderAll();
+      showToast(`Vidéo "${removed.title}" supprimée.`, 'info');
+    }
+
+    function addPonToVideo(videoId, seconds, label, note = '') {
+      const video = state.videos.find(v => v.id === videoId);
+      if (!video) return;
+      video.pons = Array.isArray(video.pons) ? video.pons : [];
+      video.pons.push({
+        id: uid('pon'),
+        seconds: Math.max(0, Math.floor(seconds)),
+        label: label.trim(),
+        note: (note || '').trim()
+      });
+      saveState();
+      renderActiveVideoSection();
+      renderVideosGrid();
+      showToast(`Pon "${label.trim()}" ajouté à ${formatSeconds(seconds)}.`, 'success');
+    }
+
+    function deletePon(videoId, ponId) {
+      const video = state.videos.find(v => v.id === videoId);
+      if (!video || !Array.isArray(video.pons)) return;
+      video.pons = video.pons.filter(p => p.id !== ponId);
+      saveState();
+      renderActiveVideoSection();
+      renderVideosGrid();
+      showToast('Pon supprimé.', 'info');
+    }
+
+    /**
+     * =========================================================================
+     * MODALES & INTERACTIONS UTILISATEUR
+     * =========================================================================
+     */
+
+    function openVideoModal(existingVideo = null) {
+      const modal = document.getElementById('video-modal');
+      const titleEl = document.getElementById('video-modal-title');
+      const idInput = document.getElementById('editing-video-id');
+      const urlInput = document.getElementById('video-url-input');
+      const nameInput = document.getElementById('video-title-input');
+      const catInput = document.getElementById('video-category-input');
+      const initialPonSection = document.getElementById('initial-pon-section');
+      const playlistsBox = document.getElementById('video-modal-playlists');
+
+      document.getElementById('initial-pon-time').value = '';
+      document.getElementById('initial-pon-label').value = '';
+
+      if (existingVideo) {
+        titleEl.textContent = 'Modifier la vidéo';
+        idInput.value = existingVideo.id;
+        urlInput.value = existingVideo.ytId;
+        nameInput.value = existingVideo.title;
+        catInput.value = existingVideo.category || '';
+        initialPonSection.classList.add('hidden');
+      } else {
+        titleEl.textContent = 'Ajouter une vidéo YouTube';
+        idInput.value = '';
+        urlInput.value = '';
+        nameInput.value = '';
+        catInput.value = '';
+        initialPonSection.classList.remove('hidden');
+      }
+
+      // Cases à cocher des playlists
+      playlistsBox.innerHTML = '';
+      if (state.playlists.length === 0) {
+        playlistsBox.innerHTML = `<span class="text-xs text-slate-500">Créez d'abord une playlist dans le menu latéral si besoin.</span>`;
+      } else {
+        const preselected = existingVideo?.playlistIds || (state.activeView !== 'favorites' ? [state.activeView] : []);
+        state.playlists.forEach(pl => {
+          const checked = preselected.includes(pl.id) ? 'checked' : '';
+          const lbl = document.createElement('label');
+          lbl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-studio-900 border border-studio-700 text-xs text-slate-200 cursor-pointer hover:border-indigo-500/60';
+          lbl.innerHTML = `<input type="checkbox" value="${pl.id}" ${checked} class="rounded border-studio-600 text-indigo-600 focus:ring-indigo-500" /><span>${escapeHtml(pl.name)}</span>`;
+          playlistsBox.appendChild(lbl);
+        });
+      }
+
+      updateParsedIdPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      urlInput.focus();
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById('video-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateParsedIdPreview() {
+      const raw = document.getElementById('video-url-input').value;
+      const preview = document.getElementById('parsed-id-preview');
+      if (!raw.trim()) {
+        preview.innerHTML = `Formats acceptés : <span class="font-mono text-slate-300">watch?v=</span>, <span class="font-mono text-slate-300">youtu.be/</span>, <span class="font-mono text-slate-300">shorts/</span>, <span class="font-mono text-slate-300">embed/</span> ou ID direct.`;
+        return;
+      }
+      const ytId = extractYouTubeId(raw);
+      if (ytId) {
+        preview.innerHTML = `ID YouTube détecté : <span class="font-mono font-semibold text-emerald-400">${ytId}</span>`;
+      } else {
+        preview.innerHTML = `ID non reconnu pour l'instant — vérifiez le lien ou l'ID à 11 caractères.`;
+      }
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar')?.classList.remove('-translate-x-full');
+      document.getElementById('sidebar-backdrop')?.classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar')?.classList.add('-translate-x-full');
+      document.getElementById('sidebar-backdrop')?.classList.add('hidden');
+    }
+
+    /**
+     * Attache tous les écouteurs d'événements
+     */
+    function bindEvents() {
+      // Recherche dédiée YouTube : déclenchée UNIQUEMENT sur clic du bouton Rechercher ou touche Entrée (jamais à la frappe)
+      const discoveryForm = document.getElementById('yt-discovery-form');
+      const discoveryInput = document.getElementById('yt-discovery-input');
+      const maxResultsSelect = document.getElementById('yt-max-results-select');
+
+      discoveryForm?.addEventListener('submit', e => {
+        e.preventDefault();
+        searchYouTubeVideos(discoveryInput?.value || '');
+      });
+
+      maxResultsSelect?.addEventListener('change', e => {
+        const val = Number(e.target.value);
+        state.ytMaxResults = val === 10 ? 10 : 5;
+        persistSearchPrefs();
+        renderSearchSection();
+        showToast(`Limite de résultats réglée sur ${state.ytMaxResults}.`, 'info');
+      });
+
+      document.getElementById('yt-clear-cache-btn')?.addEventListener('click', () => {
+        clearSearchCache();
+      });
+
+      document.querySelectorAll('.quick-query-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const query = btn.getAttribute('data-quick-query') || '';
+          if (discoveryInput) discoveryInput.value = query;
+          searchYouTubeVideos(query);
+        });
+      });
+
+      document.getElementById('yt-clear-results-btn')?.addEventListener('click', () => {
+        state.ytSearchResults = [];
+        state.ytSearchMessage = '';
+        state.ytSearchError = false;
+        renderSearchSection();
+      });
+
+      // Modale Clé API YouTube Data v3
+      const apiKeyModal = document.getElementById('api-key-modal');
+      const openApiKeyModal = () => {
+        if (!apiKeyModal) return;
+        closeMobileSidebar();
+        setApiKeyInputVisibility(false);
+        const input = document.getElementById('yt-api-key-input');
+        if (input) input.value = state.ytApiKey || '';
+        updateApiKeyBadge();
+        apiKeyModal.classList.remove('hidden');
+        apiKeyModal.classList.add('flex');
+        apiKeyModal.style.display = 'flex';
+        setTimeout(() => {
+          input?.focus();
+        }, 0);
+      };
+      const closeApiKeyModal = () => {
+        if (!apiKeyModal) return;
+        setApiKeyInputVisibility(false);
+        apiKeyModal.classList.add('hidden');
+        apiKeyModal.classList.remove('flex');
+        apiKeyModal.style.display = 'none';
+      };
+
+      document.getElementById('open-api-settings-btn')?.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        openApiKeyModal();
+      });
+      document.getElementById('configure-yt-api-inline-btn')?.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        openApiKeyModal();
+      });
+      document.getElementById('close-api-key-modal-btn')?.addEventListener('click', e => {
+        e.preventDefault();
+        closeApiKeyModal();
+      });
+      document.getElementById('cancel-api-key-modal-btn')?.addEventListener('click', e => {
+        e.preventDefault();
+        closeApiKeyModal();
+      });
+
+      // Clic extérieur sur l'arrière-plan de la modale
+      apiKeyModal?.addEventListener('click', e => {
+        if (e.target === apiKeyModal) {
+          closeApiKeyModal();
+        }
+      });
+
+      // Fermeture par touche Échap
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && apiKeyModal && !apiKeyModal.classList.contains('hidden')) {
+          e.preventDefault();
+          closeApiKeyModal();
+        }
+      });
+
+      // Afficher / masquer la clé API
+      document.getElementById('toggle-yt-api-key-visibility-btn')?.addEventListener('click', () => {
+        const input = document.getElementById('yt-api-key-input');
+        const currentlyVisible = input?.type === 'text';
+        setApiKeyInputVisibility(!currentlyVisible);
+      });
+
+      document.getElementById('api-key-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('yt-api-key-input');
+        state.ytApiKey = (input?.value || '').trim();
+        try {
+          if (state.ytApiKey) {
+            localStorage.setItem(YT_API_KEY_STORAGE, state.ytApiKey);
+          } else {
+            localStorage.removeItem(YT_API_KEY_STORAGE);
+          }
+        } catch (_) {}
+        closeApiKeyModal();
+        updateApiKeyBadge();
+        showToast(
+          state.ytApiKey
+            ? 'Clé YouTube Data API v3 enregistrée.'
+            : 'Clé API retirée : mode intégré actif.',
+          'success'
+        );
+      });
+
+      document.getElementById('clear-yt-api-key-btn')?.addEventListener('click', () => {
+        state.ytApiKey = '';
+        const input = document.getElementById('yt-api-key-input');
+        if (input) input.value = '';
+        try {
+          localStorage.removeItem(YT_API_KEY_STORAGE);
+        } catch (_) {}
+        closeApiKeyModal();
+        updateApiKeyBadge();
+        showToast('Clé API effacée. Recherche en mode intégré activée.', 'info');
+      });
+
+      // Menu mobile
+      document.getElementById('mobile-sidebar-toggle')?.addEventListener('click', openMobileSidebar);
+      document.getElementById('close-sidebar-btn')?.addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
+
+      // Vue Tous les favoris
+      document.getElementById('view-all-favorites-btn')?.addEventListener('click', () => {
+        state.activeView = 'favorites';
+        closeMobileSidebar();
+        renderAll();
+      });
+
+      // Création rapide de playlist
+      const createPlForm = document.getElementById('create-playlist-form');
+      document.getElementById('new-playlist-inline-btn')?.addEventListener('click', () => {
+        createPlForm.classList.toggle('hidden');
+        if (!createPlForm.classList.contains('hidden')) {
+          document.getElementById('new-playlist-name').focus();
+        }
+      });
+      document.getElementById('cancel-playlist-btn')?.addEventListener('click', () => {
+        createPlForm.classList.add('hidden');
+        document.getElementById('new-playlist-name').value = '';
+      });
+      createPlForm?.addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('new-playlist-name');
+        if (!input.value.trim()) return;
+        createPlaylist(input.value);
+        input.value = '';
+        createPlForm.classList.add('hidden');
+      });
+
+      // Renommer & Supprimer playlist active
+      const renameModal = document.getElementById('rename-playlist-modal');
+      document.getElementById('rename-playlist-btn')?.addEventListener('click', () => {
+        const pl = state.playlists.find(p => p.id === state.activeView);
+        if (!pl) return;
+        document.getElementById('rename-playlist-input').value = pl.name;
+        renameModal.classList.remove('hidden');
+        renameModal.classList.add('flex');
+      });
+      document.getElementById('cancel-rename-playlist-btn')?.addEventListener('click', () => {
+        renameModal.classList.add('hidden');
+        renameModal.classList.remove('flex');
+      });
+      document.getElementById('rename-playlist-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const val = document.getElementById('rename-playlist-input').value;
+        renamePlaylist(state.activeView, val);
+        renameModal.classList.add('hidden');
+        renameModal.classList.remove('flex');
+      });
+
+      document.getElementById('delete-playlist-btn')?.addEventListener('click', () => {
+        if (state.activeView !== 'favorites') {
+          deletePlaylist(state.activeView);
+        }
+      });
+
+      // Recherche & filtres
+      document.getElementById('search-input')?.addEventListener('input', e => {
+        state.searchQuery = e.target.value || '';
+        renderVideosGrid();
+      });
+
+      document.getElementById('clear-filters-btn')?.addEventListener('click', () => {
+        state.selectedCategory = null;
+        state.searchQuery = '';
+        const searchEl = document.getElementById('search-input');
+        if (searchEl) searchEl.value = '';
+        renderSidebar();
+        renderVideosGrid();
+      });
+
+      // Modale Ajout / Édition Vidéo
+      document.getElementById('open-add-video-btn')?.addEventListener('click', () => openVideoModal(null));
+      document.getElementById('edit-active-video-btn')?.addEventListener('click', () => {
+        const active = getActiveVideo();
+        if (active) openVideoModal(active);
+      });
+      document.getElementById('close-video-modal-btn')?.addEventListener('click', closeVideoModal);
+      document.getElementById('cancel-video-modal-btn')?.addEventListener('click', closeVideoModal);
+      document.getElementById('video-url-input')?.addEventListener('input', updateParsedIdPreview);
+
+      document.getElementById('video-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('editing-video-id').value;
+        const rawUrl = document.getElementById('video-url-input').value;
+        const ytId = extractYouTubeId(rawUrl);
+        const title = document.getElementById('video-title-input').value.trim();
+        const category = document.getElementById('video-category-input').value.trim() || 'Général';
+
+        if (!ytId) {
+          showToast('Veuillez saisir un lien ou un ID YouTube valide (11 caractères).', 'error');
+          return;
+        }
+        if (!title) {
+          showToast('Veuillez saisir un titre pour la vidéo.', 'error');
+          return;
+        }
+
+        const checkedPlaylists = Array.from(
+          document.querySelectorAll('#video-modal-playlists input[type="checkbox"]:checked')
+        ).map(cb => cb.value);
+
+        if (editId) {
+          const video = state.videos.find(v => v.id === editId);
+          if (video) {
+            const ytIdChanged = video.ytId !== ytId;
+            video.ytId = ytId;
+            video.title = title;
+            video.category = category;
+            video.playlistIds = checkedPlaylists;
+            saveState();
+            closeVideoModal();
+            renderAll();
+            if (video.id === state.activeVideoId && ytIdChanged) {
+              loadVideoInPlayer(video, 0);
+            }
+            showToast('Vidéo mise à jour.', 'success');
+          }
+        } else {
+          const initialPons = [];
+          const initTimeRaw = document.getElementById('initial-pon-time').value.trim();
+          const initLabelRaw = document.getElementById('initial-pon-label').value.trim();
+          if (initTimeRaw || initLabelRaw) {
+            const parsedSec = parseTimeToSeconds(initTimeRaw);
+            if (parsedSec === null || !initLabelRaw) {
+              showToast('Pour le premier pon, renseignez un temps valide (ex: 01:15 ou 75) et un libellé.', 'error');
+              return;
+            }
+            initialPons.push({
+              id: uid('pon'),
+              seconds: parsedSec,
+              label: initLabelRaw,
+              note: ''
+            });
+          }
+
+          const newVideo = {
+            id: uid('vid'),
+            ytId,
+            title,
+            category,
+            playlistIds: checkedPlaylists,
+            pons: initialPons
+          };
+
+          state.videos.unshift(newVideo);
+          state.activeVideoId = newVideo.id;
+          saveState();
+          closeVideoModal();
+          renderAll();
+          loadVideoInPlayer(newVideo, 0);
+          showToast(`Vidéo "${title}" ajoutée.`, 'success');
+        }
+      });
+
+      // Capture rapide du temps actuel ("Capturer le temps actuel")
+      document.getElementById('capture-pon-btn')?.addEventListener('click', () => {
+        const video = getActiveVideo();
+        if (!video) {
+          showToast('Aucune vidéo active.', 'error');
+          return;
+        }
+        const sec = getCurrentPlayerSeconds();
+        const timeInput = document.getElementById('pon-time-input');
+        const labelInput = document.getElementById('pon-label-input');
+        if (timeInput) timeInput.value = formatSeconds(sec);
+        if (labelInput) {
+          if (!labelInput.value.trim()) {
+            labelInput.value = `Pon à ${formatSeconds(sec)}`;
+          }
+          labelInput.focus();
+          labelInput.select();
+        }
+        showToast(`Temps capturé : ${formatSeconds(sec)}`, 'info');
+      });
+
+      // Raccourci clavier Alt+P pour capturer le temps actuel
+      document.addEventListener('keydown', e => {
+        if (e.altKey && (e.key === 'p' || e.key === 'P')) {
+          e.preventDefault();
+          document.getElementById('capture-pon-btn')?.click();
+        }
+      });
+
+      // Remplir le champ temps avec la position courante du lecteur
+      document.getElementById('fill-current-time-btn')?.addEventListener('click', () => {
+        const sec = getCurrentPlayerSeconds();
+        const input = document.getElementById('pon-time-input');
+        if (input) {
+          input.value = formatSeconds(sec);
+          showToast(`Temps inséré : ${formatSeconds(sec)}`, 'info');
+        }
+      });
+
+      // Soumission du formulaire d'ajout de pon
+      document.getElementById('add-pon-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const video = getActiveVideo();
+        if (!video) {
+          showToast('Sélectionnez d\'abord une vidéo.', 'error');
+          return;
+        }
+
+        const timeRaw = document.getElementById('pon-time-input').value;
+        const labelRaw = document.getElementById('pon-label-input').value;
+        const noteRaw = document.getElementById('pon-note-input').value;
+
+        const seconds = parseTimeToSeconds(timeRaw);
+        if (seconds === null) {
+          showToast('Format de temps invalide. Utilisez MM:SS, HH:MM:SS ou des secondes (ex: 01:30 ou 90).', 'error');
+          return;
+        }
+        if (!labelRaw.trim()) {
+          showToast('Veuillez saisir un titre pour ce pon.', 'error');
+          return;
+        }
+
+        addPonToVideo(video.id, seconds, labelRaw, noteRaw);
+        document.getElementById('pon-time-input').value = '';
+        document.getElementById('pon-label-input').value = '';
+        document.getElementById('pon-note-input').value = '';
+      });
+
+      // Modale Sauvegarde / Export / Import JSON
+      const backupModal = document.getElementById('backup-modal');
+      document.getElementById('open-backup-modal-btn')?.addEventListener('click', () => {
+        backupModal.classList.remove('hidden');
+        backupModal.classList.add('flex');
+      });
+      document.getElementById('close-backup-modal-btn')?.addEventListener('click', () => {
+        backupModal.classList.add('hidden');
+        backupModal.classList.remove('flex');
+      });
+
+      document.getElementById('download-json-btn')?.addEventListener('click', () => {
+        const dataStr = JSON.stringify({ playlists: state.playlists, videos: state.videos }, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mes-videos-playlists-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Fichier JSON téléchargé.', 'success');
+      });
+
+      document.getElementById('copy-json-btn')?.addEventListener('click', () => {
+        const dataStr = JSON.stringify({ playlists: state.playlists, videos: state.videos }, null, 2);
+        const tempArea = document.createElement('textarea');
+        tempArea.value = dataStr;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand('copy');
+          showToast('JSON copié dans le presse-papiers.', 'success');
+        } catch (_) {
+          showToast('Impossible de copier automatiquement.', 'error');
+        }
+        tempArea.remove();
+      });
+
+      document.getElementById('import-json-file')?.addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const textarea = document.getElementById('import-json-textarea');
+          if (textarea) textarea.value = String(ev.target?.result || '');
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('apply-import-json-btn')?.addEventListener('click', () => {
+        const rawText = document.getElementById('import-json-textarea').value.trim();
+        if (!rawText) {
+          showToast('Collez un contenu JSON ou sélectionnez un fichier.', 'error');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(rawText);
+          if (!Array.isArray(parsed.playlists) || !Array.isArray(parsed.videos)) {
+            showToast('Structure JSON invalide : "playlists" et "videos" sont requis.', 'error');
+            return;
+          }
+          state.playlists = parsed.playlists;
+          state.videos = parsed.videos;
+          state.activeView = 'favorites';
+          state.activeVideoId = state.videos[0]?.id || null;
+          saveState();
+          renderAll();
+          if (state.videos[0]) loadVideoInPlayer(state.videos[0], 0);
+          backupModal.classList.add('hidden');
+          backupModal.classList.remove('flex');
+          showToast('Données restaurées avec succès.', 'success');
+        } catch (err) {
+          showToast('JSON mal formé : vérifiez la syntaxe.', 'error');
+        }
+      });
+
+      document.getElementById('reset-demo-data-btn')?.addEventListener('click', () => {
+        state.playlists = JSON.parse(JSON.stringify(DEFAULT_DATA.playlists));
+        state.videos = JSON.parse(JSON.stringify(DEFAULT_DATA.videos));
+        state.activeView = 'favorites';
+        state.selectedCategory = null;
+        state.searchQuery = '';
+        state.activeVideoId = state.videos[0]?.id || null;
+        saveState();
+        renderAll();
+        if (state.videos[0]) loadVideoInPlayer(state.videos[0], 0);
+        backupModal.classList.add('hidden');
+        backupModal.classList.remove('flex');
+        showToast('Données de démonstration restaurées.', 'info');
+      });
+    }
+
+    // Point d'entrée au chargement du DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindEvents();
+      renderAll();
+
+      // Si l'API YouTube est déjà prête avant DOMContentLoaded
+      if (window.YT && window.YT.Player && !ytPlayer) {
+        ytApiReady = true;
+        initYouTubePlayer();
+      }
+    });
+  </script>
+</body>
+</html>
